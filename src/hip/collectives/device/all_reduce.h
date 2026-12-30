@@ -592,7 +592,8 @@ struct RunWorkElement<ncclFuncAllReduce, T, RedOp, NCCL_ALGO_RING, NCCL_PROTO_SI
 template<typename T, typename RedOp>
 struct RunWorkElement<ncclFuncAllReduce, T, RedOp, NCCL_ALGO_TREE, NCCL_PROTO_SIMPLE> {
   __device__ __forceinline__ void run(ncclWorkElem *args) {
-    runTreeUpDown<T, RedOp, ProtoSimple<1, 1>>(args);
+    // Must match the CUDA kernels: UpDown on one side and Split on the other deadlock once a message outgrows the FIFOs.
+    runTreeSplit<T, RedOp, ProtoSimple<1, 1>>(args);
   }
 };
 
